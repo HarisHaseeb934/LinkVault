@@ -9,16 +9,21 @@ const linksSchema = new mongoose.Schema(
     },
     title: {
       type: String,
-      lowercase: true,
       required: true,
       trim: true,
+      unique: true
     },
     tags: {
       type: [String],
+      default: []
     },
-    notes: {
+    note: {
       type: String,
     },
+    isFavorite: {
+      type: Boolean,
+      default: false
+    }
   },
   { timestamps: true },
 );

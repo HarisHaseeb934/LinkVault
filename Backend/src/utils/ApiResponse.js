@@ -1,7 +1,7 @@
 class ApiResponse {
-  constructor(message = "Success", data = null, statusCode) {
+  constructor(data = null, statusCode, message = "Success") {
     this.statusCode = statusCode;
-    this.success = success < 400;
+    this.success = statusCode < 400;
     this.message = message;
     this.data = data;
   }
