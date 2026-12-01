@@ -11,22 +11,28 @@ const linksSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      unique: true
     },
     tags: {
       type: [String],
-      default: []
+      default: [],
     },
     note: {
       type: String,
     },
     isFavorite: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
   },
   { timestamps: true },
 );
+
+linksSchema.index({ user: 1, title: 1 }, { unique: true });
 
 const Link = mongoose.model("Link", linksSchema);
 

@@ -29,3 +29,8 @@ export const signUpSchema = z
     message: "Password and Confirm Password must same",
     path: ["confirmPassword"],
   });
+
+export const signInSchema = z.object({
+  email: emailSchema,
+  password: passwordSchema,
+});

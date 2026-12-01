@@ -2,9 +2,10 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import path from "path";
 import errorHandler from "./middlewares/errorHandler.js";
-import AppError from './utils/AppError.js'
-import linkRoute from './routes/linkRoute.js'
-import authRoute from './routes/authRoute.js'
+import AppError from "./utils/AppError.js";
+import linkRoute from "./routes/linkRoute.js";
+import authRoute from "./routes/authRoute.js";
+import { authHandler, requireAuth } from "./middlewares/authHandler.js";
 
 const app = express();
 
@@ -13,8 +14,11 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(cookieParser());
 app.use(express.static(path.join(import.meta.dirname, "..", "public")));
 
-app.use(authRoute)
-app.use(linkRoute)
+app.use(authRoute);
+
+app.use(authHandler);
+
+app.use(requireAuth,linkRoute);
 
 app.use((req, res, next) => {
   const err = new AppError("Not Found", 404);

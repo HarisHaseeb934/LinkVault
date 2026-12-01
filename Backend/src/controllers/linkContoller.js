@@ -17,11 +17,23 @@ const createLinks = async (req, res) => {
     const error = z.flattenError(result.error);
     throw new AppError("Validation Failed", 400, error);
   }
-  const isLinkExists = !!(await Link.exists({ title: result.data.title }));
+  const isLinkExists = !!(await Link.exists({
+    user: req.user.userId,
+    title: result.data.title,
+  }));
+
+  console.log(
+    await Link.exists({
+      user: req.user.userId,
+      title: result.data.title,
+    }),
+  );
+
   if (isLinkExists) {
     throw new AppError("Title already exists, Please enter new Title", 400);
   }
-  const link = await Link.create(result.data);
+
+  const link = await Link.create({ ...result.data, user: req.user.userId });
   res.status(201).json(new ApiResponse(link, 201));
 };
 
@@ -67,7 +79,7 @@ const getLinks = async (req, res) => {
 
   const skip = (result.data.page - 1) * DATA_LIMIT;
 
-  const links = await Link.find(filter)
+  const links = await Link.find({ user: req.user.userId, ...filter })
     .sort(sort)
     .skip(skip)
     .limit(DATA_LIMIT)
@@ -88,6 +100,11 @@ const getLinks = async (req, res) => {
 
 const getLinksStats = async (req, res) => {
   const stats = await Link.aggregate([
+    {
+      $match: {
+        user: new mongoose.Types.ObjectId(req.user.userId),
+      },
+    },
     {
       $facet: {
         counts: [
@@ -141,8 +158,8 @@ const getLinksStats = async (req, res) => {
               _id: 0,
               tag: "$_id",
               count: 1,
-            }
-          }
+            },
+          },
         ],
       },
     },
