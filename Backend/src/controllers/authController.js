@@ -127,7 +127,7 @@ const userSignIn = async (req, res) => {
 };
 
 const userLogout = async (req, res) => {
-  const refreshToken = res.cookies?.refresh_token;
+  const refreshToken = req.cookies?.refresh_token;
 
   try {
     const decoded = verifyRefreshToken(refreshToken);
@@ -136,7 +136,15 @@ const userLogout = async (req, res) => {
     }
   } catch (error) {}
   clearCookies(res);
-  res.status(200).json(new ApiResponse(null, 200,"Log out successfully"));
+  res.status(200).json(new ApiResponse(null, 200, "Log out successfully"));
 };
 
-export { userSignUp, userSignIn, userLogout };
+const userLogoutActiveSessions = async (req, res) => {
+  await Session.deleteMany({user: req.user.userId})
+  clearCookies(res);
+  res
+    .status(200)
+    .json(new ApiResponse(null, 200, "Logout from all sessions Successfully"));
+};
+
+export { userSignUp, userSignIn, userLogout, userLogoutActiveSessions };

@@ -9,7 +9,7 @@ const emailSchema = z
   .trim()
   .email({ message: "Enter Valid Email" })
   .min(8, { message: "Email must be at least 3 characters long." });
-const passwordSchema = z
+export const passwordSchema = z
   .string()
   .trim()
   .min(8, "Password must be at least 8 character long.");
