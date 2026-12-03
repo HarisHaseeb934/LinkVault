@@ -15,3 +15,17 @@ export const changePassSchema = z
       path: ["confirmNewPassword"],
     },
   );
+
+export const updateProfile = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(3, { message: "Name must be at least 3 characters long." })
+    .optional(),
+  email: z
+    .string()
+    .trim()
+    .email()
+    .min(8, { message: "Email must be at least 3 characters long." })
+    .optional(),
+});

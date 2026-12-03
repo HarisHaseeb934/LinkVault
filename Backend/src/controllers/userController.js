@@ -2,8 +2,9 @@ import { z } from "zod";
 import Session from "../models/sessionModel.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import AppError from "../utils/AppError.js";
-import { changePassSchema } from "../validators/userSchema.js";
+import { changePassSchema, updateProfile } from "../validators/userSchema.js";
 import User from "../models/userModel.js";
+import { uploadOnCloudinary } from "../utils/cloudinarySetup.js";
 
 const userActiveSessions = async (req, res) => {
   const { userId } = req.user;
@@ -43,4 +44,31 @@ const userChangePassword = async (req, res) => {
     .json(new ApiResponse(null, 200, "Password updated successfully"));
 };
 
-export { userActiveSessions, userChangePassword };
+const userUpdateProfile = async (req, res) => {
+  const result = updateProfile.safeParse(req.body);
+  if (!result.success) {
+    const error = z.flattenError(result.error);
+    throw new AppError("Validation Error", 400, error);
+  }
+
+  const user = await User.findById(req.user.userId);
+  if (!user) {
+    throw new AppError("User not Found", 400);
+  }
+
+  let resultImage;
+
+  if (req?.file?.path) {
+    resultImage = await uploadOnCloudinary(req.file.path);
+  }
+  
+  user.name = result.data.fullName || user.name
+  user.email = result.data.email || user.email
+  user.avatarUrl = resultImage?.url || user.avatarUrl
+
+  await user.save()
+  console.log(user)
+  res.status(200).json("Success");
+};
+
+export { userActiveSessions, userChangePassword, userUpdateProfile };
