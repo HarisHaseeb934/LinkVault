@@ -1,11 +1,14 @@
+import ErrorField from "./ErrorField";
+
 const Input = ({
   label,
   name,
-  type = 'text',
+  type = "text",
   placeholder,
   classname = "bg-surface-container-low mt-1 w-full outline-none placeholder:text-on-surface/50 font-display p-2 text-on-surface font-normal text-sm focus:border-primary border rounded-sm border-outline-variant",
   div = "flex flex-col",
-  labelClass = 'text-on-surface text-sm',
+  labelClass = "text-on-surface text-sm",
+  validationError,
 }) => {
   return (
     <div className={div}>
@@ -19,6 +22,10 @@ const Input = ({
         id={name}
         className={classname}
       />
+      {validationError &&
+        validationError?.map((mail, index) => (
+          <ErrorField key={index} message={mail} />
+        ))}
     </div>
   );
 };

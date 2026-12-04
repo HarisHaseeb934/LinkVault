@@ -42,7 +42,7 @@ const editLinks = async (req, res) => {
   const result = linkSchema.safeParse(req.body);
   if (!result.success) {
     const error = z.flattenError(result.error);
-    throw new AppError("Validation Failed", 400, error);
+    throw new AppError("Validation Failed", 400, error.fieldErrors);
   }
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new AppError("Invalid Id", 400);
@@ -71,20 +71,24 @@ const getLinks = async (req, res) => {
   const result = querySchema.safeParse(req.query);
   if (!result.success) {
     const error = z.flattenError(result.error);
-    throw new AppError("Invalid query", 400, error);
+    throw new AppError("Invalid query", 400, error.fieldErrors);
   }
 
   const filter = createFilterQueryObject(result.data);
   const sort = sortFilterQueryObject(result.data);
 
   const skip = (result.data.page - 1) * DATA_LIMIT;
-
+  console.log("Filter", filter);
+  console.log("Sort", sort);
   const links = await Link.find({ user: req.user.userId, ...filter })
     .sort(sort)
     .skip(skip)
     .limit(DATA_LIMIT)
     .lean();
-  const totalLinks = await Link.countDocuments(filter);
+  const totalLinks = await Link.countDocuments({
+    user: req.user.userId,
+    ...filter,
+  });
 
   const totalPages = Math.ceil(totalLinks / DATA_LIMIT);
 
@@ -164,7 +168,15 @@ const getLinksStats = async (req, res) => {
       },
     },
   ]);
-  res.status(200).json(new ApiResponse(stats, 200));
+  res.status(200).json(
+    new ApiResponse(
+      {
+        counts: stats[0].counts[0],
+        tags: stats[0].tags,
+      },
+      200,
+    ),
+  );
 };
 
 export { createLinks, editLinks, deleteLinks, getLinks, getLinksStats };

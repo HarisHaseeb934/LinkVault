@@ -17,7 +17,8 @@ const userSignUp = async (req, res) => {
   const result = signUpSchema.safeParse(req.body);
   if (!result.success) {
     const error = z.flattenError(result.error);
-    throw new AppError("Sign Up Validation Error", 400, error);
+    console.log(error)
+    throw new AppError("Sign Up Validation Error", 400, error.fieldErrors);
   }
   const { name, email, password } = result.data;
   const userWithEmailExists = await User.findOne({ email });
@@ -73,7 +74,7 @@ const userSignIn = async (req, res) => {
   const result = signInSchema.safeParse(req.body);
   if (!result.success) {
     const error = z.flattenError(result.error);
-    throw new AppError("Sign Up Validation Error ", 400, error);
+    throw new AppError("Sign Up Validation Error ", 400, error.fieldErrors);
   }
 
   const user = await User.findOne({ email: result.data.email });
@@ -140,7 +141,7 @@ const userLogout = async (req, res) => {
 };
 
 const userLogoutActiveSessions = async (req, res) => {
-  await Session.deleteMany({user: req.user.userId})
+  await Session.deleteMany({ user: req.user.userId });
   clearCookies(res);
   res
     .status(200)

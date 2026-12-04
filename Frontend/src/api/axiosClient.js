@@ -1,0 +1,37 @@
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: "http://localhost:3000/api",
+  withCredentials: true,
+});
+
+export const getMe = async () => {
+  const response = await api.get("/user/getMe");
+  return response?.data;
+};
+
+export const signIn = async (data) => {
+  const response = await api.post("/auth/sign_in", data);
+  return response?.data;
+};
+
+export const logout = async () => {
+  const response = await api.post("auth/logout");
+  return response?.data;
+};
+
+export const signUp = async (payload) => {
+  const response = await api.post("auth/sign_up", payload);
+  return response?.data;
+};
+
+export const getStats = async () => {
+  const response = await api.get("/links/stats");
+  return response?.data;
+};
+
+export const getLinks = async (params) => {
+  const response = await api.get("/links", { params });
+  console.log(response?.data);
+  return response?.data;
+};

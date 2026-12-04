@@ -46,7 +46,7 @@ export const authHandler = async (req, res, next) => {
 
 export const requireAuth = (req, res, next) => {
   if (!req.user) {
-    throw new AppError("Unauthorized, Please login", 404);
+    throw new AppError("Unauthorized, Please login", 401);
   }
   return next();
 };

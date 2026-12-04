@@ -1,5 +1,5 @@
 export const createFilterQueryObject = (data) => {
-  const filter = {};
+  let filter = {};
   if (data.q) {
     const search = data.q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const regex = { $regex: search, $options: "i" };
