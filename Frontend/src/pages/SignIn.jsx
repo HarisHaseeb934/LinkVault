@@ -5,6 +5,7 @@ import FormButton from "../components/FormButton";
 import useLogin from "../customHooks/useLogin";
 import Alert from "../components/Alert";
 import { useEffect, useState } from "react";
+import { FaGithub } from "react-icons/fa";
 
 const SignIn = () => {
   const { mutate, isPending, isError, error } = useLogin();
@@ -37,6 +38,7 @@ const SignIn = () => {
     const payload = Object.fromEntries(formData.entries());
     mutate(payload);
   };
+
   return (
     <>
       <main className="w-full bg-background relative overflow-hidden flex flex-col items-center justify-center p-2 min-h-screen gap-5">
@@ -98,6 +100,13 @@ const SignIn = () => {
             isPending={isPending}
             pendingText={"Signing in..."}
           />
+          <div className="flex justify-center text-white text-2xl">
+            <a
+              href={`${import.meta.env.VITE_BACKEND_URI}${import.meta.env.VITE_GITHUB_PAGE_URI_API}`}
+            >
+              <FaGithub />
+            </a>
+          </div>
         </form>
         <p className="text-sm text-on-background/60">
           New to LinkVault?{" "}

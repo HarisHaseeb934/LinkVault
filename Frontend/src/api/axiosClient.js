@@ -32,6 +32,31 @@ export const getStats = async () => {
 
 export const getLinks = async (params) => {
   const response = await api.get("/links", { params });
-  console.log(response?.data);
   return response?.data;
 };
+
+export const postLink = async (payload) => {
+  const response = await api.post("/links", payload);
+  return response?.data;
+};
+
+export const deleteLink = async (id) => {
+  const response = await api.delete(`/links/${id}`);
+  return response?.data;
+};
+
+export const putLink = async (payload) => {
+  const response = await api.put(`/links/${payload._id}`, payload);
+  return response?.data;
+};
+
+export const changePassword = async (payload) => {
+  const response = await api.post(`/user/change_password`, payload);
+  return response?.data;
+};
+
+export const updateProfile = async (payload) => {
+  const response = await api.post(`/user/update_profile`, payload);
+  return response?.data;
+};
+

@@ -8,7 +8,6 @@ const useLogin = () => {
   return useMutation({
     mutationFn: (data) => signIn(data),
     onSuccess: (data) => {
-      console.log(data);
       query.setQueryData(["user"], data);
       navigate("/dashboard", { replace: true });
     },

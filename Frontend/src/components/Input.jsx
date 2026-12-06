@@ -9,6 +9,8 @@ const Input = ({
   div = "flex flex-col",
   labelClass = "text-on-surface text-sm",
   validationError,
+  onChange,
+  value
 }) => {
   return (
     <div className={div}>
@@ -21,6 +23,8 @@ const Input = ({
         name={name}
         id={name}
         className={classname}
+        value={value}
+        onChange={onChange}
       />
       {validationError &&
         validationError?.map((mail, index) => (

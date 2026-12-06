@@ -68,12 +68,12 @@ const userUpdateProfile = async (req, res) => {
   user.avatarUrl = resultImage?.url || user.avatarUrl;
 
   await user.save();
-  console.log(user);
   res.status(200).json("Success");
 };
 
 const getMe = async (req, res) => {
   const { userId } = req.user;
+
   if (!mongoose.Types.ObjectId.isValid(userId)) {
     throw new AppError("User Id is not Valid", 404);
   }

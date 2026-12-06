@@ -1,9 +1,11 @@
+import mongoose from "mongoose";
 import {
   ACCESS_TOKEN_EXPIREIN,
   ACCESS_TOKEN_MAX_AGE,
   REFRESH_TOKEN_EXPIREIN,
   REFRESH_TOKEN_MAX_AGE,
 } from "../constant.js";
+import Oauth from "../models/oauthModel.js";
 import Session from "../models/sessionModel.js";
 import User from "../models/userModel.js";
 import AppError from "../utils/AppError.js";
@@ -97,4 +99,74 @@ export const regenerateToken = async (refreshToken) => {
     at,
     rt,
   };
+};
+
+export const getOauthUser = async ({ email, provider }) => {
+  const user = await User.findOne({ email });
+  if (!user) {
+    return null;
+  }
+  const oauth = await Oauth.findOne({ user: user._id, provider });
+  return {
+    userId: user._id,
+    email: user.email,
+    name: user.name,
+    avatarUrl: user?.avatarUrl || null,
+    providerId: oauth?.providerId || null,
+    provider: oauth?.provider || null,
+  };
+};
+
+export const linkOauth = async (data, avatarUrl) => {
+  const session = await mongoose.startSession();
+  try {
+    await session.withTransaction(async () => {
+      await User.findOneAndUpdate(
+        { _id: data.userId, avatarUrl: { $in: [null, ""] } },
+        { avatarUrl },
+        { session },
+      );
+      await Oauth.create([data], { session });
+    });
+  } catch (error) {
+    throw new AppError("Failed to Link", 400);
+  } finally {
+    session.endSession();
+  }
+};
+
+export const createUserWithOauth = async ({
+  name,
+  email,
+  avatarUrl,
+  provider,
+  providerId,
+}) => {
+  const session = await mongoose.startSession();
+  try {
+    return session.withTransaction(async () => {
+      const [user] = await User.create([{ name, email, avatarUrl }], {
+        session,
+      });
+      if (!user) {
+        throw new AppError("Failed to Create User, Please Try Again", 400);
+      }
+      const oauth = await Oauth.create({
+        user: user._id,
+        provider,
+        providerId,
+      });
+      return {
+        userId: user._id,
+        email: user.email,
+        name: user.name,
+        avatarUrl: user.avatarUrl,
+        providerId: oauth.providerId,
+        provider: oauth.provider,
+      };
+    });
+  } catch (error) {
+  } finally {
+    session.endSession();
+  }
 };

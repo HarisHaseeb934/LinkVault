@@ -2,17 +2,45 @@ import { FaStar } from "react-icons/fa";
 import { FaRegStar } from "react-icons/fa";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { HiOutlinePencil } from "react-icons/hi2";
+import { deleteLink } from "../api/axiosClient";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-const Card = ({ title, note, tags, isFavorite, url }) => {
+const Card = ({
+  _id,
+  title,
+  note,
+  tags,
+  isFavorite,
+  url,
+  setEdit,
+  handleModalOpen,
+}) => {
+  const queryClient = useQueryClient();
+  const { mutate } = useMutation({
+    mutationFn: (_id) => deleteLink(_id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["links"] });
+      queryClient.invalidateQueries({ queryKey: ["user", "stats"] });
+    },
+  });
   return (
     <div className="bg-surface group rounded-lg p-5 border border-outline-variant hover:border-outline flex flex-col gap-3">
       <div className="flex justify-between items-center">
         <span className="font-mono text-xs text-on-background/50">{url}</span>
         <span className="text-on-background/70 flex gap-3">
-          <button className="opacity-0 group-hover:opacity-100 hover:bg-surface-container-high p-1 hover:text-on-background cursor-pointer">
+          <button
+            onClick={() => {
+              setEdit({ _id, title, note, tags, isFavorite, url });
+              handleModalOpen();
+            }}
+            className="opacity-0 group-hover:opacity-100 hover:bg-surface-container-high p-1 hover:text-on-background cursor-pointer"
+          >
             <HiOutlinePencil />
           </button>
-          <button className="opacity-0 group-hover:opacity-100 hover:bg-surface-container-high p-1 hover:text-error cursor-pointer">
+          <button
+            onClick={() => mutate(_id)}
+            className="opacity-0 group-hover:opacity-100 hover:bg-surface-container-high p-1 hover:text-error cursor-pointer"
+          >
             <RiDeleteBinLine />
           </button>
           {isFavorite ? (

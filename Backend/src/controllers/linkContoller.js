@@ -15,19 +15,12 @@ const createLinks = async (req, res) => {
   const result = linkSchema.safeParse(req.body);
   if (!result.success) {
     const error = z.flattenError(result.error);
-    throw new AppError("Validation Failed", 400, error);
+    throw new AppError("Validation Failed", 400, error.fieldErrors);
   }
   const isLinkExists = !!(await Link.exists({
     user: req.user.userId,
     title: result.data.title,
   }));
-
-  console.log(
-    await Link.exists({
-      user: req.user.userId,
-      title: result.data.title,
-    }),
-  );
 
   if (isLinkExists) {
     throw new AppError("Title already exists, Please enter new Title", 400);
@@ -78,8 +71,6 @@ const getLinks = async (req, res) => {
   const sort = sortFilterQueryObject(result.data);
 
   const skip = (result.data.page - 1) * DATA_LIMIT;
-  console.log("Filter", filter);
-  console.log("Sort", sort);
   const links = await Link.find({ user: req.user.userId, ...filter })
     .sort(sort)
     .skip(skip)

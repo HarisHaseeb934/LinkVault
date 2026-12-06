@@ -34,8 +34,6 @@ const Signup = () => {
     };
   }, []);
 
-  console.log(error?.response?.data)
-
   return (
     <main className="w-full bg-background relative overflow-hidden flex flex-col items-center justify-center p-2 min-h-screen gap-5">
       {alert.show && <Alert message={alert.message} />}

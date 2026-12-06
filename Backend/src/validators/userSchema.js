@@ -20,12 +20,17 @@ export const updateProfile = z.object({
   fullName: z
     .string()
     .trim()
-    .min(3, { message: "Name must be at least 3 characters long." })
+    .transform((val) => (val ? val : undefined))
+    // .min(3, { message: "Name must be at least 3 characters long." })
     .optional(),
-  email: z
-    .string()
-    .trim()
-    .email()
-    .min(8, { message: "Email must be at least 3 characters long." })
-    .optional(),
+  email: z.preprocess(
+    (val) => (val ? val : undefined),
+    z
+      .string()
+      .trim()
+      // .transform((val) => (val ? val : undefined))
+      .email()
+      // .min(8, { message: "Email must be at least 3 characters long." })
+      .optional(),
+  ),
 });
