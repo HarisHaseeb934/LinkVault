@@ -60,3 +60,17 @@ export const updateProfile = async (payload) => {
   return response?.data;
 };
 
+export const forgotPasswordEmail = async (email) => {
+  const response = await api.post("/auth/forgot_password", email);
+  return response?.data;
+};
+
+export const otpVerfiy = async (params) => {
+  const response = await api.get("/auth/otp_verify", { params });
+  return response?.data;
+};
+
+export const forgotChangePassword = async (data) => {
+  const response = await api.post("/auth/change_password", data);
+  return response?.data;
+};

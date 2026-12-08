@@ -1,6 +1,12 @@
 import { z } from "zod";
 import crypto from "crypto";
-import { signInSchema, signUpSchema } from "../validators/authSchema.js";
+import {
+  changePasswordSchema,
+  emailSchema,
+  otpVerificationSchema,
+  signInSchema,
+  signUpSchema,
+} from "../validators/authSchema.js";
 import AppError from "../utils/AppError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import User from "../models/userModel.js";
@@ -11,12 +17,17 @@ import {
   createAccessToken,
   createRefreshToken,
   createUserWithOauth,
+  generateEmailHtml,
+  generateLink,
+  generateToken,
   getOauthUser,
   linkOauth,
   setCookies,
   verifyRefreshToken,
 } from "../services/authServices.js";
 import Oauth from "../models/oauthModel.js";
+import { sendMail } from "../utils/nodeMailerEmail.js";
+import OTP from "../models/otpModel.js";
 
 const userSignUp = async (req, res) => {
   const result = signUpSchema.safeParse(req.body);
@@ -271,7 +282,7 @@ const getGithubCallBack = async (req, res) => {
     if (!session) {
       throw new AppError("Authentication Failed, Please Try Again", 400);
     }
-    
+
     const at = createAccessToken({
       userId: user.userId,
       name: user.name,
@@ -291,6 +302,93 @@ const getGithubCallBack = async (req, res) => {
   }
 };
 
+const forgotPassword = async (req, res) => {
+  const result = emailSchema.safeParse(req.body.email);
+  if (!result.success) {
+    const error = z.flattenError(result.error);
+    throw new AppError("Validation Error", 400, error.formErrors);
+  }
+
+  const user = await User.findOne({ email: result.data });
+  if (!user) {
+    throw new ApiResponse(null, 200);
+  }
+  const token = generateToken();
+  const link = generateLink(token, user.email);
+  const html = generateEmailHtml(token, link);
+  const otp = await OTP.create({
+    user: user._id,
+    token,
+    expiresAt: new Date(Date.now() + 2 * 60 * 1000),
+  });
+  await sendMail({ to: user.email, subject: "Forgot Password", html });
+
+  res.status(200).json(new ApiResponse(null, 200, "success"));
+};
+
+const verifyOtp = async (req, res) => {
+  const result = otpVerificationSchema.safeParse(req.query);
+  if (!result.success) {
+    const errors = z.flattenError(result.error);
+    throw new AppError("Validation Error", 400, errors.fieldErrors);
+  }
+  const user = await User.findOne({ email: result.data.email });
+
+  if (!user) {
+    return res.redirect(`${process.env.FRONTEND_URL}/change-password`);
+  }
+
+  const token = await OTP.findOne({ user: user._id, token: result.data.token });
+
+  if (!token) {
+    return res.redirect(`${process.env.FRONTEND_URL}/change-password`);
+  }
+
+  const isValidToken = new Date(Date.now()) <= token.expiresAt;
+
+  if (!isValidToken) {
+    return res.redirect(`${process.env.FRONTEND_URL}/change-password`);
+  }
+
+  if (result.data.source === "otp") {
+    return res.status(200).json(new ApiResponse({ token: token.token }, 200));
+  }
+
+  res.redirect(
+    `${process.env.FRONTEND_URL}/change-password?token=${result.data.token}`,
+  );
+};
+
+const changePassword = async (req, res) => {
+  const result = changePasswordSchema.safeParse(req.body);
+  if (!result.success) {
+    const error = z.flattenError(result.error);
+    throw new AppError("Validation Error", 400, error.fieldErrors);
+  }
+
+  const token = await OTP.findOne({ token: result.data.token });
+  if (!token) {
+    throw new AppError("TokenExpired", 400);
+  }
+
+  const isTokenValid = token.expiresAt >= new Date(Date.now());
+
+  if (!isTokenValid) {
+    throw new AppError("TokenExpired", 400);
+  }
+
+  const user = await User.findById(token.user);
+  if (!user) {
+    throw new AppError("Relevant User Not Exists", 400);
+  }
+
+  user.password = result.data.newPassword;
+  await user.save();
+
+  await OTP.findByIdAndDelete(token._id);
+  res.status(200).json({ data: result.data });
+};
+
 export {
   userSignUp,
   userSignIn,
@@ -298,4 +396,7 @@ export {
   userLogoutActiveSessions,
   getGithubPage,
   getGithubCallBack,
+  forgotPassword,
+  verifyOtp,
+  changePassword,
 };

@@ -66,6 +66,7 @@ const SignIn = () => {
             placeholder={"Minimum 8 characters"}
             validationError={error?.response?.data?.errors?.password}
           />
+          <NavLink to={'/forgot-password'} className='-mt-3 mb-1 text-sm text-white'>Forgot Password?</NavLink>
           <label
             htmlFor="rememberMe"
             className="text-sm text-on-background/60 flex items-center gap-2 cursor-pointer"

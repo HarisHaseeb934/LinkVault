@@ -7,6 +7,8 @@ const useUser = () => {
     queryFn: () => getMe(),
     retry: false,
     staleTime: 5 * 60 * 1000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false
   });
 };
 

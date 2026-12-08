@@ -13,4 +13,8 @@ router
 router.route("/api/auth/github").get(authController.getGithubPage);
 router.route("/github/callback").get(authController.getGithubCallBack);
 
+router.route("/api/auth/forgot_password").post(authController.forgotPassword);
+router.route("/api/auth/otp_verify").get(authController.verifyOtp);
+router.route("/api/auth/change_password").post(authController.changePassword);
+
 export default router;

@@ -7,6 +7,8 @@ import Signup from "./pages/Signup";
 import SignIn from "./pages/SignIn";
 import AuthWrapper from "./customHooks/AuthWrapper";
 import GuestWrapper from "./customHooks/GuestWrapper";
+import ForgotPassword from "./pages/ForgotPassword";
+import ChangePassword from "./pages/ChangePassword";
 
 const router = createBrowserRouter([
   {
@@ -37,6 +39,14 @@ const router = createBrowserRouter([
       {
         path: "/sign_in",
         element: <SignIn />,
+      },
+      {
+        path: "/forgot-password",
+        element: <ForgotPassword />,
+      },
+      {
+        path: "/change-password",
+        element: <ChangePassword />,
       },
     ],
   },

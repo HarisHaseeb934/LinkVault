@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import crypto from "crypto";
+
 import {
   ACCESS_TOKEN_EXPIREIN,
   ACCESS_TOKEN_MAX_AGE,
@@ -169,4 +171,36 @@ export const createUserWithOauth = async ({
   } finally {
     session.endSession();
   }
+};
+
+export const generateToken = () => {
+  const min = 100000;
+  const max = 1000000;
+  return crypto.randomInt(min, max);
+};
+
+export const generateLink = (token, email) => {
+  const url = new URL("http://localhost:3000/api/auth/otp_verify");
+  url.searchParams.append("token", token);
+  url.searchParams.append("email", email);
+  url.searchParams.append("source", "link");
+  return url.toString();
+};
+
+export const generateEmailHtml = (token, link) => {
+  return `<main>
+      <h1 style="background-color: #4f46e5; color: white; text-align: center; padding: 15px;">Your OTP Code</h1>
+      <div style="padding-left: 25px;">
+        <p>Hello,</p>
+        <p>Your One-Time Password (OTP) for account verification is:</p>
+        <p style="background: #f3f4f6; color: #4f46e5; text-align: center; font-size: 25px; padding: 15px; font-weight: bold;">${token}</p>
+        <a href="${link}" style="background-color: #4f46e5; text-decoration: none; color: white; outline: none; border: none; padding: 10px 20px;">Click Here</a>
+        <p style="margin-top: 30px;">
+          This OTP is valid for 2 minutes. Please do not share this code with
+          anyone.
+        </p>
+        <p>If you didn't request this code, please ignore this email.</p>
+        <p>Thank you for using our service!</p>
+      </div>
+    </main>`;
 };

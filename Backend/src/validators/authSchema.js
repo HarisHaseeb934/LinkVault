@@ -4,7 +4,7 @@ const nameSchema = z
   .string()
   .trim()
   .min(3, { message: "Name must be at least 3 characters long." });
-const emailSchema = z
+export const emailSchema = z
   .string()
   .trim()
   .email({ message: "Enter Valid Email" })
@@ -34,3 +34,22 @@ export const signInSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
 });
+
+export const tokenSchema = z.coerce.number().int().gte(100000).lte(999999);
+
+export const otpVerificationSchema = z.object({
+  token: tokenSchema,
+  email: emailSchema,
+  source: z.enum(["otp", "link"]),
+});
+
+export const changePasswordSchema = z
+  .object({
+    token: tokenSchema,
+    newPassword: passwordSchema,
+    confirmPassword: confirmPasswordSchema,
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Confirm password and new confirm password must match.",
+    path: ["confirmPassword"],
+  });

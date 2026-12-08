@@ -20,13 +20,13 @@ const sessionSchema = new mongoose.Schema(
     },
     expireAt: {
       type: Date,
-      required: true
+      required: true,
     },
   },
   { timestamps: true },
 );
 
-sessionSchema.index({expireAt: 1}, {expireAfterSeconds: 0})
+sessionSchema.index({ expireAt: 1 }, { expireAfterSeconds: 0 });
 
 const Session = mongoose.model("Session", sessionSchema);
 export default Session;
