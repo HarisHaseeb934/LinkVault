@@ -25,7 +25,6 @@ import {
   setCookies,
   verifyRefreshToken,
 } from "../services/authServices.js";
-import Oauth from "../models/oauthModel.js";
 import { sendMail } from "../utils/nodeMailerEmail.js";
 import OTP from "../models/otpModel.js";
 

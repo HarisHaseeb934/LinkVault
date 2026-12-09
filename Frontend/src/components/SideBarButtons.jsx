@@ -11,7 +11,7 @@ const SideBarButtons = ({ icon, label, stat, value }) => {
           {icon}
           {label}
         </span>
-        <span className="font-mono text-xs text-on-background/50">{stat}</span>
+        <span className="font-mono text-xs text-on-background/50">{stat || 0}</span>
       </NavLink>
     </li>
   );

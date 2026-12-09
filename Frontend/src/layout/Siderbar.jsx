@@ -15,7 +15,7 @@ const STATS = {
 };
 
 const Siderbar = () => {
-  const [profileImage, setProfileImage] = useState();
+  const [profileImage, setProfileImage] = useState('');
   const {
     data: stats,
     isPending,
@@ -29,8 +29,9 @@ const Siderbar = () => {
 
   useEffect(() => {
     setProfileImage(user?.data?.avatarUrl);
-  }, [user?.data?.avatarUrl]);
-
+    console.log("running")
+  }, [user]);
+  console.log(user?.data?.avatarUrl)
   return (
     <aside className=" bg-surface-container-low p-4 lg:min-h-screen flex flex-col justify-between">
       <div className="">

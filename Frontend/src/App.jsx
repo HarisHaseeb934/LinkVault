@@ -9,6 +9,7 @@ import AuthWrapper from "./customHooks/AuthWrapper";
 import GuestWrapper from "./customHooks/GuestWrapper";
 import ForgotPassword from "./pages/ForgotPassword";
 import ChangePassword from "./pages/ChangePassword";
+import { Loader } from "./components/Loader";
 
 const router = createBrowserRouter([
   {
@@ -24,6 +25,10 @@ const router = createBrowserRouter([
           {
             path: "/settings",
             element: <Settings />,
+          },
+          {
+            path: "/loader",
+            element: <Loader />,
           },
         ],
       },
@@ -47,6 +52,10 @@ const router = createBrowserRouter([
       {
         path: "/change-password",
         element: <ChangePassword />,
+      },
+      {
+        path: "/loader",
+        element: <Loader />,
       },
     ],
   },
