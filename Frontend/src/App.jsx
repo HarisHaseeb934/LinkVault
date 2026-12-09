@@ -1,4 +1,8 @@
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import {
+  createBrowserRouter,
+  Navigate,
+  RouterProvider,
+} from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AppLayout from "./layout/AppLayout";
 import Dashboard from "./pages/Dashboard";
@@ -19,16 +23,16 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           {
+            index: true,
+            element: <Navigate to={"/dashboard"} replace />,
+          },
+          {
             path: "/dashboard",
             element: <Dashboard />,
           },
           {
             path: "/settings",
             element: <Settings />,
-          },
-          {
-            path: "/loader",
-            element: <Loader />,
           },
         ],
       },
@@ -52,10 +56,6 @@ const router = createBrowserRouter([
       {
         path: "/change-password",
         element: <ChangePassword />,
-      },
-      {
-        path: "/loader",
-        element: <Loader />,
       },
     ],
   },
