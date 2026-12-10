@@ -47,7 +47,7 @@ const Dashboard = () => {
   });
 
   return (
-    <main className="bg-background w-full divide-y relative overflow-hidden divide-outline-variant flex flex-col">
+    <main className="bg-background w-full divide-y min-h-screen relative overflow-hidden divide-outline-variant flex flex-col">
       <Header handleModalOpen={handleModalOpen} />
       <div className="p-5 flex-1">
         <div className="font-display flex justify-between items-baseline">
