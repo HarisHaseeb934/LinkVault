@@ -10,7 +10,7 @@ import userRoute from "./routes/userRoute.js";
 import { authHandler, requireAuth } from "./middlewares/authHandler.js";
 
 const corsOptions = {
-  origin: "http://localhost:5173",
+  origin: `${process.env.FRONTEND_URL}`,
   credentials: true,
 };
 
@@ -18,7 +18,7 @@ const app = express();
 
 app.use(cors(corsOptions));
 
-app.set("trust proxy", 1)
+app.set("trust proxy", 1);
 
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
