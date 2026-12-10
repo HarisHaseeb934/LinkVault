@@ -83,7 +83,7 @@ const Siderbar = () => {
         <div className="flex p-2 gap-2">
           <div className="size-10">
             <img
-              src={profileImage}
+              src={profileImage || '/default.png'}
               alt="avatar"
               className="w-full h-full rounded-full object-center object-cover"
             />
