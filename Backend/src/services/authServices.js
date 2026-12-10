@@ -36,6 +36,7 @@ export const verifyRefreshToken = (token) => {
 
 export const baseConfig = {
   httpOnly: true,
+  sameSite: "none",
   secure: process.env.ENV === "production",
 };
 
