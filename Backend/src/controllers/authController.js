@@ -175,7 +175,8 @@ const getGithubPage = async (req, res) => {
 
   const baseConfig = {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: "none",
+    secure: true,
     maxAge: 15 * 60 * 1000,
   };
 
